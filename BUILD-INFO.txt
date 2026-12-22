@@ -1,0 +1,8 @@
+HALOHUB Studio HTML distribution
+Built: 2026-12-14T06:04:22.139Z
+App version: 1.0.1
+Git SHA1: 54ccd9145dc98101caed49e277f61a9837a8adfe
+Source state: commit
+Target: win32-x64
+Node runtime: v22.23.2
+Start: HALOHUB Studio.exe

@@ -1,0 +1,10 @@
+# 依赖与构建产物
+node_modules/
+runtime/
+dist/
+.DS_Store
+*.log
+
+# Windows 专有分发文件（macOS 仓库不包含）
+HALOHUB Studio.exe
+SHA256SUMS.json

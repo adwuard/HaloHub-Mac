@@ -1,0 +1,74 @@
+.sidebar-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0 0;
+  flex-shrink: 0;
+}
+.sidebar-settings {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #aeb4be;
+}
+.sidebar-settings:hover { background: #24272c; color: var(--text); }
+.settings-dialog {
+  width: min(440px, calc(100vw - 36px));
+  padding: 24px;
+  overflow: visible;
+}
+.settings-dialog .icon-btn { min-width: 44px; height: 44px; }
+.settings-dialog .dialog-head { margin-bottom: 24px; }
+.settings-field { display: grid; gap: 12px; }
+.settings-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--text);
+  font-size: 14px;
+}
+.settings-field-head .muted { font-size: 12px; }
+.language-picker { min-width: 0; }
+.language-picker .custom-select-trigger {
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 10px;
+}
+.language-picker .custom-select-menu {
+  min-width: 100%;
+  max-height: min(248px, calc(100dvh - 140px));
+  padding: 6px;
+  border-radius: 10px;
+}
+.language-picker .custom-select-option { min-height: 44px; padding: 10px 12px; border-radius: 6px; }
+.language-picker .custom-select-option span { min-width: 0; overflow-wrap: anywhere; }
+.language-picker .custom-select-option i { width: 12px; height: 12px; border: 0; border-radius: 0; box-shadow: none; }
+.language-picker .custom-select-option.selected i {
+  width: 6px;
+  height: 11px;
+  margin-right: 3px;
+  border: solid var(--amber);
+  border-width: 0 2px 2px 0;
+  background: transparent;
+  transform: rotate(45deg);
+}
+.settings-actions { margin-top: 24px; padding-top: 20px; border-top: 1px solid #3b454d; }
+.settings-actions .btn { min-width: 96px; }
+.settings-dialog .settings-error { margin-top: 16px; color: var(--red); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .language-picker .custom-select-trigger, .language-picker .custom-select-trigger svg, .language-picker .custom-select-option { transition: none; }
+}
+:lang(en) .nav-link > span:not(.nav-number) { min-width: 0; overflow-wrap: normal; }
+:lang(en) .magnetic-pinout li small { font-size: 9px; }
+@media (max-width: 900px) {
+  #sidebar-device-summary { display: none; }
+}

@@ -1,0 +1,1059 @@
+/* HALOHUB — one continuous frame, one work surface.
+ * Desktop: viewport - 228px sidebar - 12px inset - 64px gutters = canvas.
+ * Three ports: 3 × ((canvas - 40px) / 3) + 2 × 20px = canvas.
+ * Theme values live here; geometry and interaction are shared by both appearances.
+ */
+:root {
+  color-scheme: light;
+  --app-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --frame: #f0f0f2;
+  --device-card-bg: #ffffff;
+  --device-card-active-bg: #ffffff;
+  --device-card-hover-bg: #f8f8fa;
+  --device-card-edge: #dedee4;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel2: #f5f5f7;
+  --line: #e5e5ea;
+  --control-line: #d2d2d7;
+  --text: #1d1d1f;
+  --muted: #646469;
+  --selected: #e8e8ed;
+  --mint: #bde6da;
+  --amber: #2f7c63;
+  --blue: #2f7c63;
+  --green: #24834b;
+  --red: #c43232;
+  --on-accent: #163b2f;
+  --accent-hover: #a9d9c6;
+  --danger-soft: #fff0ef;
+  --success-soft: #eaf5ee;
+  --warning: #87620b;
+  --warning-soft: #fbf4e3;
+  --info-soft: #e2f0e9;
+  --switch-off: #d2d2d7;
+  --switch-thumb: #ffffff;
+  --output-switch-track: #f5f5f7;
+  --output-switch-edge: #929298;
+  --output-switch-thumb: #6e6e73;
+  --output-switch-on-track: #e2f0e9;
+  --output-switch-on-edge: #608471;
+  --floating-shadow: 0 8px 32px #00000012;
+  --modal-backdrop: #00000040;
+  --chart-power: #4f805c;
+  --chart-voltage: #977c40;
+  --chart-current: #6e6e73;
+  --chart-grid: #e5e5ea;
+  --chart-text: #646469;
+  --chart-tooltip: #ffffff;
+  --chart-ink: #1d1d1f;
+  --stage: #f5f5f7;
+  --terminal-bg: #f7f7f9;
+  --terminal-ink: #27272b;
+  --terminal-cursor: #2f7c63;
+  --terminal-selection: #cfe4db;
+  --terminal-tx: #315ca8;
+  --terminal-rx: #286c42;
+  --ease: cubic-bezier(.22,.68,0,1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --frame: #1c1c1e;
+  --device-card-bg: #29292c;
+  --device-card-active-bg: #2f2f32;
+  --device-card-hover-bg: #36363a;
+  --device-card-edge: #45454b;
+  --bg: #111113;
+  --panel: #1c1c1e;
+  --panel2: #242426;
+  --line: #343437;
+  --control-line: #505054;
+  --text: #f5f5f7;
+  --muted: #aeaeb3;
+  --selected: #3a3a3e;
+  --mint: #bde6da;
+  --amber: #9ed6bf;
+  --blue: #9ed6bf;
+  --record-accent: #6d9486;
+  --green: #75cf93;
+  --red: #ff8585;
+  --on-accent: #163b2f;
+  --accent-hover: #c9edde;
+  --danger-soft: #392326;
+  --success-soft: #20362a;
+  --warning: #e6c278;
+  --warning-soft: #383125;
+  --info-soft: #233a32;
+  --switch-off: #505054;
+  --switch-thumb: #ffffff;
+  --output-switch-track: #252527;
+  --output-switch-edge: #626268;
+  --output-switch-thumb: #aeaeb3;
+  --output-switch-on-track: #233a32;
+  --output-switch-on-edge: #608978;
+  --floating-shadow: 0 8px 32px #00000040;
+  --modal-backdrop: #00000080;
+  --chart-power: #83ac8e;
+  --chart-voltage: #c6af7d;
+  --chart-current: #a1a1a6;
+  --chart-grid: #343437;
+  --chart-text: #aeaeb3;
+  --chart-tooltip: #2c2c2e;
+  --chart-ink: #f5f5f7;
+  --stage: #242426;
+  --terminal-bg: #151517;
+  --terminal-ink: #e5e5ea;
+  --terminal-cursor: #bde6da;
+  --terminal-selection: #40594f;
+  --terminal-tx: #a6c8f5;
+  --terminal-rx: #9ed2ae;
+}
+html { background: var(--frame); scroll-behavior: auto; }
+body { background: var(--frame); font: 14px/1.5 var(--app-font); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: var(--app-font); }
+h1 { font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -.025em; }
+h2 { font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: -.015em; }
+h3 { font-size: 15px; font-weight: 600; }
+button:active:not(:disabled) { filter: none; }
+button:disabled { opacity: .48; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+::selection { background: var(--info-soft); color: var(--text); }
+.sidebar { width: 228px; padding: 24px 16px 16px; background: var(--frame); border: 0; }
+.brand { padding: 10px 12px; border-radius: 9px; background: transparent; }
+.brand-logo { width: 158px; height: 29px; filter: none; opacity: 1; }
+.brand-mark { filter: none; opacity: 1; }
+.device-picker { margin-top: 32px; }
+.device-picker-head { margin-bottom: 8px; padding: 0 8px; font-size: 12px; }
+.device-row { border: 1px solid var(--device-card-edge); border-radius: 10px; background: var(--device-card-bg); }
+.device-row.active { background: var(--device-card-active-bg); border-color: var(--device-card-edge); }
+.device-row:hover, .device-row.active:hover { background: var(--device-card-hover-bg); }
+.device-row-select:hover { background: transparent; }
+.device-avatar, .device-row.active .device-avatar { color: var(--muted); }
+.device-row-copy strong { font-size: 13px; font-weight: 600; }
+.device-row-copy small { font-size: 11px; }
+.device-row-connect { background: var(--panel2); border-color: var(--control-line); color: var(--muted); }
+.device-row-connect.ready { background: var(--info-soft); border-color: transparent; color: var(--blue); }
+.device-row-connect.connected { background: var(--danger-soft); border-color: transparent; color: var(--red); }
+.nav-label { margin: 28px 10px 8px; font-size: 12px; color: var(--muted); }
+nav { gap: 4px; }
+.nav-link { min-height: 42px; padding: 10px 12px; gap: 11px; border-radius: 8px; color: var(--muted); font-size: 14px; }
+.nav-link svg { width: 18px; height: 18px; }
+.nav-link:hover { color: var(--text); background: var(--selected); }
+.nav-link.active { color: var(--text); background: var(--selected); font-weight: 600; }
+.sidebar-bottom { display: flex; padding: 24px 0 0; color: var(--muted); }
+.sidebar-settings { color: var(--muted); border-radius: 10px; }
+.sidebar-settings:hover { background: var(--selected); color: var(--text); }
+.app-shell { margin-left: 228px; padding: 0 12px 12px 0; }
+.topbar { height: 48px; padding: 0 20px; border: 0; background: var(--frame); justify-content: space-between; }
+.topbar-context { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.top-actions { gap: 16px; }
+.topbar-tool, .service-badge { font-size: 12px; color: var(--muted); }
+.service-badge i { box-shadow: none; }
+.service-reconnect { min-height: 32px; padding: 5px 10px; background: var(--selected); border-color: transparent; color: var(--text); font-size: 12px; }
+.service-reconnect:hover:not(:disabled) { background: var(--control-line); border-color: transparent; }
+main { max-width: none; min-height: calc(100vh - 60px); margin: 0; padding: 28px 32px 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.page-heading { min-height: 44px; margin-bottom: 24px; gap: 16px; }
+.page-heading h1 { font-size: 28px; }
+.heading-actions { gap: 8px; }
+.btn, .icon-btn { background: var(--panel2); border: 1px solid var(--line); color: var(--text); box-shadow: none; }
+.btn { min-height: 40px; padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.btn:hover:not(:disabled), .icon-btn:hover:not(:disabled) { background: var(--selected); border-color: var(--control-line); }
+.btn.primary { color: var(--on-accent); background: var(--mint); border-color: var(--mint); }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.danger { color: var(--red); background: var(--danger-soft); border-color: transparent; }
+.btn.danger:hover:not(:disabled) { color: var(--red); background: var(--danger-soft); border-color: var(--red); }
+.overview-connection, .bulk-output-toggle { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 999px; box-shadow: none; }
+.overview-connection.ready { background: var(--mint); color: var(--on-accent); border-color: var(--mint); }
+.overview-connection.ready:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.overview-connection.connected { color: var(--red); background: var(--danger-soft); border-color: transparent; }
+.overview-connection.connected:hover { background: var(--danger-soft); border-color: var(--red); }
+.overview-connection .connection-action { font-size: 13px; font-weight: 500; }
+.overview-connection .status-dot { box-shadow: none !important; }
+.overview-connection.ready .status-dot, body.disconnected .overview-connection.ready .status-dot { background: var(--on-accent); }
+.overview-connection.connected .status-dot { background: var(--red); }
+.bulk-output-toggle.ready { background: var(--panel2); border-color: var(--line); color: var(--text); }
+.overview-stats { display: flex; max-width: none; gap: 40px; padding: 0; margin: 0 0 24px; }
+.overview-stats > div { min-width: 150px; padding: 0 40px 0 0; border-color: var(--line); }
+.overview-stats > div > span { font-size: 12px; margin-bottom: 6px; }
+.overview-stats b { font-family: var(--app-font); font-size: 30px; font-weight: 500; letter-spacing: -.035em; }
+.overview-stats small { font-size: 13px; color: var(--muted); }
+.cockpit { grid-template-columns: minmax(0,1fr) 340px; border: 0; border-radius: 16px; background: var(--stage); }
+.cad-viewer { height: clamp(390px, 54vh, 520px); min-height: 390px; background: var(--stage); }
+.port-inspector { display: flex; flex-direction: column; padding: 28px 24px; border: 0; border-left: 1px solid var(--line); background: var(--panel2); }
+.cad-idle { margin: auto 0; width: 100%; }
+.cad-idle > img { display: block; object-fit: contain; filter: none; opacity: 1; margin-bottom: 16px; }
+.cad-idle h2 { font-size: 20px; letter-spacing: -.025em; }
+.cad-idle p { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.cad-idle dl { margin: 32px 0 0; display: grid; gap: 18px; }
+.cad-idle dl > div { display: grid; gap: 4px; }
+.cad-idle dt { font-size: 12px; color: var(--muted); }
+.cad-idle dd { margin: 0; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+.inspector-title .port-icon { background: transparent; border: 0; color: var(--muted); }
+.inspector-title h2 { font-size: 19px; }
+.inspector-reading strong { font-family: var(--app-font); font-size: 36px; letter-spacing: -.04em; }
+.cad-top-actions { top: 16px; right: 16px; gap: 6px; }
+.cad-tool { background: var(--bg); border: 0; border-radius: 7px; color: var(--muted); min-height: 34px; box-shadow: none; }
+.cad-tool.active { background: var(--selected); color: var(--text); border-color: transparent; }
+.cad-tool:hover { background: var(--selected); color: var(--text); }
+.cad-gesture { top: 24px; left: 24px; color: var(--muted); font-size: 12px; }
+.cad-label { background: var(--bg); border-color: var(--control-line); color: var(--text); border-radius: 7px; box-shadow: none; font: 12px var(--app-font); }
+.cad-label.selected { color: var(--blue); border-color: var(--blue); background: var(--info-soft); }
+.cad-leaders path { stroke: var(--control-line); }
+.cad-leaders circle { fill: var(--muted); stroke: var(--stage); }
+.cad-leaders .selected { stroke: var(--blue); }
+.cad-presets { padding: 4px; border: 0; border-radius: 9px; background: var(--bg); box-shadow: none; }
+.cad-presets button { min-height: 34px; color: var(--muted); border-radius: 6px; font: 12px var(--app-font); }
+.cad-presets button:hover, .cad-presets button.active { color: var(--text); background: var(--selected); }
+.cad-port-list { gap: 6px; margin-top: 12px; }
+.cad-port-list button { min-height: 34px; padding: 6px 11px; background: transparent; border-color: var(--line); border-radius: 7px; color: var(--muted); font-family: var(--app-font); }
+.cad-port-list button:hover, .cad-port-list button.active { background: var(--panel2); color: var(--text); border-color: var(--control-line); }
+.panel, .signal-panel, .power-card, .supply-display { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: none; }
+.panel, .signal-panel, .power-card { padding: 24px; }
+.panel-title { margin-bottom: 20px; }
+.panel-title h2 { font-size: 17px; }
+.port-cards, .supply-layout { gap: 20px; }
+.power-card[data-usb-card] { padding: 24px 20px; }
+.card-title h2 { font-size: 17px; }
+.big-reading { font: 500 36px/1.2 var(--app-font); letter-spacing: -.035em; }
+.triplet strong, .supply-stats b, .supply-value, .voltage-draft input { font-family: var(--app-font); font-variant-numeric: tabular-nums; }
+.supply-value { font-size: 40px; letter-spacing: -.04em; }
+.supply-value span { font-size: 18px; }
+.supply-stats b { font-size: 24px; }
+.supply-display .supply-value, .supply-display .supply-value span, .supply-display .supply-sub { color: var(--text); }
+.supply-display .supply-stats label { color: var(--muted); }
+.supply-display:has([data-supply-status].warn) { background: var(--danger-soft); border-color: var(--red); }
+.supply-display:has([data-supply-status].warn) .supply-value { color: var(--red); }
+.metric-switch, .serial-input-modes, .serial-format-modes, .i2c-role-switch, .signal-channel-list { padding: 4px; border: 0; background: var(--panel2); border-radius: 9px; }
+.metric-option, .serial-input-modes button, .serial-format-modes button, .i2c-role-switch .tab { border: 0; border-radius: 6px; color: var(--muted); font-weight: 500; }
+.metric-option.active, .serial-input-modes button.selected, .serial-format-modes button.selected, .i2c-role-switch .tab.active, .signal-channel.selected { background: var(--bg); color: var(--text); border: 0; box-shadow: none; }
+.signal-channel.selected strong { color: var(--text); }
+.signal-channel strong, .pin-active strong { font-family: var(--app-font); }
+.signal-channel { border-radius: 6px; }
+.i2c-role-switch .tab:hover:not(:disabled):not(.active) { background: var(--selected); color: var(--text); }
+.tabs { border-color: var(--line); }
+.tab { color: var(--muted); }
+.tab.active { color: var(--text); border-color: var(--text); }
+input, select, textarea, .custom-select-trigger { background: var(--bg); color: var(--text); border-color: var(--control-line); border-radius: 8px; }
+.custom-select-trigger:hover:not(:disabled), .custom-select.open .custom-select-trigger { background: var(--panel2); border-color: var(--muted); }
+.custom-select-trigger:disabled { background: var(--panel2); color: var(--muted); border-color: var(--line); }
+.custom-select-trigger svg { color: var(--muted); }
+.custom-select-menu { background: var(--panel); border-color: var(--line); border-radius: 10px; box-shadow: var(--floating-shadow); }
+.custom-select-option { color: var(--text); }
+.custom-select-option:hover, .custom-select-option:focus-visible, .custom-select-option.selected { background: var(--selected); color: var(--text); }
+.custom-select-option.selected i { background: var(--blue); border-color: var(--blue); box-shadow: none; }
+.batch-table th { background: transparent; }
+.batch-table tbody tr:hover { background: var(--panel2); }
+.switch { background: var(--switch-off); border: 0; box-shadow: none; }
+.switch:after { background: var(--switch-thumb); box-shadow: none; }
+.switch.on { background: var(--mint); border-color: transparent; }
+/* All power outputs share a flat slider and a hit area at least 44px tall.
+ * Match output controls in both the dedicated pages and the 3D inspector.
+ */
+.switch[data-toggle] {
+  width: 44px;
+  height: 24px;
+  border: 1px solid var(--output-switch-edge);
+  border-radius: 7px;
+  background: var(--output-switch-track);
+  box-shadow: none;
+  opacity: 1;
+}
+.switch[data-toggle]::before { inset: -11px -3px; }
+.switch[data-toggle]::after {
+  width: 16px;
+  height: 16px;
+  top: 3px;
+  left: 3px;
+  border-radius: 4px;
+  background: var(--output-switch-thumb);
+  box-shadow: none;
+}
+.switch[data-toggle].on {
+  background: var(--output-switch-on-track);
+  border-color: var(--output-switch-on-edge);
+}
+.switch[data-toggle].on::after {
+  transform: translateX(20px);
+  background: var(--blue);
+}
+.switch[data-toggle]:hover:not(:disabled), .switch[data-toggle].pending:hover { border-color: var(--muted); }
+.switch[data-toggle].on:hover:not(:disabled), .switch[data-toggle].on.pending:hover { border-color: var(--blue); }
+.switch[data-toggle]:active { filter: none; }
+.switch[data-toggle]:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.switch[data-toggle]:disabled:not(.pending) { opacity: .45; cursor: not-allowed; }
+/* Keep a short command visually steady; aria-busy and the command guard remain. */
+.switch[data-toggle].pending { opacity: 1; cursor: pointer; }
+.switch[data-toggle].pending::after { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .switch[data-toggle] { transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+  .switch[data-toggle]::after { transition: transform 180ms var(--ease), background-color 160ms var(--ease), opacity 120ms var(--ease); }
+}
+.tag { color: var(--green); background: var(--success-soft); border: 0; }
+.tag.off { background: var(--selected); color: var(--muted); }
+.tag.warn { background: var(--danger-soft); color: var(--red); }
+.magnetic-state.active, .magnetic-card .tag:not(.off) { color: var(--blue); }
+.cad-pin-label, .cad-pin-label strong, .cad-pin-label small, .gpio-pin-link span, .pin-number, .magnetic-pinout li strong, .magnetic-pinout li small, .magnetic-pinout li span, .magnetic-pinout-head b { font-size: 11px; }
+.pin-cell strong, .pin-cell .pin-number, .cad-selected-pin small { font-size: 11px; }
+.cad-pin-label { box-shadow: none; }
+.cad-pin-label.magnetic-pin-label small { font-size: 11px; }
+.magnetic-pinout li { grid-template-rows: 18px 24px 20px minmax(32px,auto); }
+.serial-console, .serial-console-shell.interactive { background: var(--terminal-bg); color: var(--terminal-ink); border-color: var(--line); }
+.serial-console .tx { color: var(--terminal-tx); }
+.serial-console .rx { color: var(--terminal-rx); }
+:root[data-theme="light"] .serial-mapping #route-status:not(.off) { color: #1f7443; }
+/* Restore the serial connection readout: pale amber TX/RX tiles share a row,
+   with the neutral ground row spanning both columns at every screen width. */
+.serial-mapping .signal-active-pins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.serial-mapping .pin-active {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  background: var(--warning-soft);
+  border-color: var(--pin-i2c-border);
+  color: var(--pin-i2c-ink);
+}
+.serial-mapping .pin-active > span,
+.serial-mapping .pin-active strong { color: var(--pin-i2c-ink); }
+.serial-mapping .pin-active small { margin: 0; color: var(--pin-i2c-muted); }
+.serial-mapping .signal-ground,
+.serial-mapping .pin-magnetic { grid-column: 1 / -1; }
+.serial-mapping .signal-ground { padding: 10px; }
+:root[data-theme="dark"] .serial-mapping .pin-active { border-width: 2px; }
+dialog { color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: 0 24px 80px #00000026; }
+dialog::backdrop { background: var(--modal-backdrop); backdrop-filter: none; }
+.settings-dialog { width: min(440px,calc(100vw - 32px)); padding: 24px; }
+.settings-actions { border-color: var(--line); }
+.settings-field { gap: 10px; }
+.theme-settings { margin: 0 0 24px; padding: 0; border: 0; }
+.theme-settings legend { padding: 0; margin-bottom: 12px; font-size: 14px; font-weight: 500; }
+.theme-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.theme-choice { display: flex; flex-direction: column; gap: 8px; align-items: center; position: relative; padding: 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; color: var(--muted); font-size: 12px; }
+.theme-choice:has(input:checked) { border-color: var(--blue); color: var(--text); }
+.theme-choice:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
+.theme-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-preview { display: grid; grid-template-columns: 24% 1fr; gap: 6px; width: 100%; height: 62px; padding: 7px; background: #eeeeef; border: 1px solid #e5e5ea; border-radius: 5px; }
+.theme-preview::before { content: ""; display: block; background: #dedee2; border-radius: 2px; }
+.theme-preview::after { content: ""; display: block; background: #fff; border-radius: 3px; }
+.theme-preview.dark { background: #1c1c1e; border-color: #343437; }
+.theme-preview.dark::before { background: #3a3a3e; }
+.theme-preview.dark::after { background: #111113; }
+.language-picker .custom-select-option.selected i { background: transparent; }
+.toast { color: var(--text); background: var(--panel); border-color: var(--line); box-shadow: var(--floating-shadow); border-radius: 12px; }
+.mobile-menu, .nav-scrim { display: none; }
+/* Feedback has short travel; state changes never hide controls or live readings. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .icon-btn, .cad-tool, .cad-port-list button { transition: transform 160ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease); }
+  .btn:active:not(:disabled), .icon-btn:active:not(:disabled), .cad-tool:active:not(:disabled) { transform: scale(.98); }
+  .switch:after { transition: transform 200ms var(--ease); }
+  dialog[open] { animation: dialog-in 180ms var(--ease); }
+  .custom-select-menu { animation: menu-in 140ms var(--ease); }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+}
+@media (min-width: 1600px) {
+  main { padding: 32px 40px; }
+  .cockpit { grid-template-columns: minmax(0,1fr) 440px; }
+}
+@media (min-width: 1251px) {
+  main[data-page="i2c"], main[data-page="serial"] { padding-top: 24px; padding-bottom: 24px; }
+  main[data-page="i2c"] .page-heading, main[data-page="serial"] .page-heading { margin-bottom: 16px; }
+  .i2c-role-switch .tab { min-height: 36px; }
+  .i2c-feature-workspace .panel, .i2c-feature-workspace .signal-panel { padding: 20px; }
+  .serial-feature-workspace { height: 640px; min-height: 640px; }
+  .serial-terminal-panel.command-mode .serial-console-shell.interactive { flex: 1 1 auto; height: auto; min-height: 0; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .sidebar { width: 208px; padding: 24px 12px 16px; }
+  .app-shell { margin-left: 208px; }
+  main { padding: 24px; }
+  .cockpit { grid-template-columns: minmax(0,1fr) 280px; }
+  .port-inspector { padding: 24px 20px; }
+  .panel, .signal-panel, .power-card { padding: 20px; }
+}
+@media (max-width: 900px) {
+  .app-shell { margin-left: 0; padding: 0; }
+  .topbar { position: sticky; top: 0; z-index: 25; height: 56px; padding: 0 16px; gap: 12px; }
+  .topbar-context { font-size: 12px; }
+  .topbar-context > span { display: none; }
+  .device-presence-notice { display: none; }
+  .mobile-menu { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; color: var(--text); background: transparent; border-radius: 7px; }
+  .mobile-menu svg { width: 20px; height: 20px; }
+  .sidebar { inset: 56px auto 0 0; width: 240px; padding: 24px 16px 16px; background: var(--frame); transform: translateX(-100%); visibility: hidden; z-index: 40; }
+  .nav-open .sidebar { transform: none; visibility: visible; }
+  .nav-open { overflow: hidden; }
+  .nav-open .nav-scrim { display: block; position: fixed; inset: 56px 0 0; background: var(--modal-backdrop); z-index: 35; }
+  .sidebar .brand { width: 100%; height: auto; margin: 0; padding: 10px 12px; align-items: flex-start; }
+  .sidebar .brand-logo { display: block; width: 158px; height: 29px; }
+  .sidebar .brand-mark { display: none; }
+  .device-picker { margin-top: 28px; }
+  .device-picker-head { justify-content: flex-start; }
+  .device-picker-head > span, .device-row-copy, .device-avatar svg, .nav-label, .nav-link > span:not(.nav-number), .sidebar-bottom, #sidebar-device-summary { display: block; }
+  .sidebar-bottom { display: flex; }
+  .device-index { display: none; }
+  .device-row { grid-template-columns: minmax(0,1fr) 30px; padding: 4px; min-height: 62px; }
+  .device-row-select { justify-content: flex-start; padding: 7px 4px 7px 6px; min-height: 52px; }
+  .device-row-connect { width: 30px; height: 30px; min-width: 30px; }
+  .device-avatar { width: 30px; }
+  .sidebar nav { margin: 0; padding: 0; border: 0; }
+  .nav-link { justify-content: flex-start; min-height: 44px; padding: 10px 12px; }
+  main { min-height: calc(100vh - 56px); border: 0; border-radius: 0; padding: 24px; }
+  .cockpit { grid-template-columns: 1fr; }
+  .cad-viewer { height: 450px; min-height: 390px; }
+  .port-inspector { border: 0; border-top: 1px solid var(--line); padding: 24px; }
+  .cad-idle { display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 0 12px; }
+  .cad-idle > img { grid-row: 1/3; margin: 0; }
+  .cad-idle h2 { font-size: 17px; }
+  .cad-idle p { margin-top: 4px; }
+  .cad-idle dl { grid-column: 1/-1; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 20px; gap: 12px; }
+  .supply-layout { grid-template-columns: 1fr; }
+  .port-cards { grid-template-columns: 1fr; }
+  .toast { left: 50%; }
+  .skip-link { left: 16px; }
+}
+@media (max-width: 600px) {
+  .topbar { padding: 0 12px; }
+  .top-actions { gap: 10px; }
+  .topbar .top-actions { flex: 1 1 auto; justify-content: flex-end; width: auto; }
+  .service-badge, .topbar-tool { font-size: 11px; }
+  .topbar-tool svg { width: 16px; height: 16px; }
+  .service-reconnect { min-width: 0; min-height: 36px; }
+  main { padding: 20px 16px 32px; }
+  .page-heading { margin-bottom: 20px; gap: 16px; }
+  .page-heading h1 { font-size: 24px; }
+  .heading-actions { width: 100%; gap: 8px; }
+  .heading-actions > button { flex: 1; }
+  .overview-stats { gap: 24px; margin-bottom: 20px; }
+  .overview-stats > div { min-width: 0; flex: 1; padding-right: 24px; }
+  .overview-stats b { font-size: 28px; }
+  .overview-stats > div > span { font-size: 12px; }
+  .cockpit { border-radius: 12px; }
+  .cad-viewer { height: 360px; min-height: 360px; }
+  .cad-top-actions { top: 12px; right: 12px; }
+  .cad-tool { min-height: 36px; padding: 6px 9px; }
+  .cad-presets { display: flex; width: 100%; }
+  .cad-presets button { flex: 1; min-width: 0; min-height: 40px; padding: 6px; font-size: 12px; }
+  .cad-controls { left: 12px; right: 12px; bottom: 12px; }
+  .port-inspector { padding: 20px; }
+  .cad-idle dl { grid-template-columns: 1fr; gap: 10px; }
+  .cad-idle dl > div { display: flex; justify-content: space-between; gap: 12px; }
+  .cad-idle dd { font-size: 12px; }
+  .panel, .signal-panel, .power-card { padding: 20px; border-radius: 12px; }
+  .btn { min-height: 44px; padding: 10px 13px; font-size: 13px; }
+  .custom-select-trigger { min-height: 44px; }
+  .cad-port-list button { min-height: 40px; }
+  .magnetic-pinout li small, :lang(en) .magnetic-pinout li small { font-size: 11px; }
+  .theme-preview { height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Native controls and first-keyboard-jump use the same mint accent. */
+input[type="range"] { accent-color: var(--blue); }
+.skip-link { background: var(--mint); color: var(--on-accent); }
+
+/* Shared pin colours for the connector map, model labels and their legend.
+   Integrated into apple.css; existing matrix and model geometry stay unchanged. */
+:root {
+  --pin-gpio-bg: #dfeee6;
+  --pin-gpio-border: #91b5a2;
+  --pin-gpio-ink: #245c47;
+  --pin-gpio-muted: #3f6252;
+  --pin-gpio-accent: #3c8061;
+  --pin-gpio-hover: #d2e8db;
+  --pin-gpio-selected: #c3dfcf;
+
+  --pin-uart-bg: #deedf0;
+  --pin-uart-border: #91b2ba;
+  --pin-uart-ink: #285864;
+  --pin-uart-muted: #405f67;
+  --pin-uart-accent: #3d7d8b;
+  --pin-uart-hover: #d0e5e9;
+  --pin-uart-selected: #bfdae0;
+
+  --pin-i2c-bg: #f3e9d5;
+  --pin-i2c-border: #c7ad79;
+  --pin-i2c-ink: #75521d;
+  --pin-i2c-muted: #6d552f;
+  --pin-i2c-accent: #9b732f;
+  --pin-i2c-hover: #eddfc1;
+  --pin-i2c-selected: #e5d2a6;
+
+  --pin-power-bg: #f3e1e1;
+  --pin-power-border: #c69a9b;
+  --pin-power-ink: #834447;
+  --pin-power-muted: #71494d;
+  --pin-power-accent: #ad676a;
+  --pin-power-hover: #edd4d5;
+  --pin-power-selected: #e5c4c6;
+
+  --pin-ground-bg: #e8e8ec;
+  --pin-ground-border: #b2b2bb;
+  --pin-ground-ink: #53535c;
+  --pin-ground-muted: #55555e;
+  --pin-ground-accent: #787883;
+  --pin-ground-hover: #dddde3;
+  --pin-ground-selected: #ceced7;
+
+  --pin-analog-bg: var(--pin-i2c-bg);
+  --pin-analog-border: var(--pin-i2c-border);
+  --pin-analog-ink: var(--pin-i2c-ink);
+  --pin-analog-muted: var(--pin-i2c-muted);
+  --pin-analog-accent: var(--pin-i2c-accent);
+  --pin-analog-hover: var(--pin-i2c-hover);
+  --pin-analog-selected: var(--pin-i2c-selected);
+}
+
+:root[data-theme="dark"] {
+  --pin-gpio-bg: #262628;
+  --pin-gpio-border: #486655;
+  --pin-gpio-ink: #b7ddc8;
+  --pin-gpio-muted: #9cbdab;
+  --pin-gpio-accent: #83b79a;
+  --pin-gpio-hover: #2e2e31;
+  --pin-gpio-selected: #33483b;
+
+  --pin-uart-bg: #262628;
+  --pin-uart-border: #45656d;
+  --pin-uart-ink: #b4d7de;
+  --pin-uart-muted: #99b9c0;
+  --pin-uart-accent: #80b1bd;
+  --pin-uart-hover: #2e2e31;
+  --pin-uart-selected: #34474d;
+
+  --pin-i2c-bg: #262628;
+  --pin-i2c-border: #716043;
+  --pin-i2c-ink: #e2cea5;
+  --pin-i2c-muted: #c4b28e;
+  --pin-i2c-accent: #c3a468;
+  --pin-i2c-hover: #2e2e31;
+  --pin-i2c-selected: #4a3f2c;
+
+  --pin-power-bg: #262628;
+  --pin-power-border: #765154;
+  --pin-power-ink: #e5bfc1;
+  --pin-power-muted: #c9a3a6;
+  --pin-power-accent: #c18d92;
+  --pin-power-hover: #2e2e31;
+  --pin-power-selected: #4d363a;
+
+  --pin-ground-bg: #262628;
+  --pin-ground-border: #59595f;
+  --pin-ground-ink: #d0d0d7;
+  --pin-ground-muted: #b2b2bb;
+  --pin-ground-accent: #a0a0aa;
+  --pin-ground-hover: #2e2e31;
+  --pin-ground-selected: #414147;
+}
+
+/* I2C uses the same quiet amber family as the connector map. A solid 2px edge
+   retains an opaque inner stroke through each curve at normal display scale. */
+.i2c-mapping .pin-active {
+  background: var(--pin-i2c-bg);
+  border-color: var(--pin-i2c-border);
+  color: var(--pin-i2c-ink);
+}
+.i2c-mapping .pin-active strong,
+.i2c-mapping .pin-active > span { color: var(--pin-i2c-ink); }
+.i2c-mapping .pin-active small { color: var(--pin-i2c-muted); }
+:root[data-theme="dark"] .i2c-mapping .pin-active { border-width: 2px; }
+
+/* Resolve every category once, then share the exact state colours across views. */
+.gpio-pin-map .pin-cell,
+.cad-pin-label,
+.gpio-pin-map .pin-map-legend > span {
+  --pin-family-bg: var(--pin-ground-bg);
+  --pin-family-border: var(--pin-ground-border);
+  --pin-family-ink: var(--pin-ground-ink);
+  --pin-family-muted: var(--pin-ground-muted);
+  --pin-family-accent: var(--pin-ground-accent);
+  --pin-family-hover: var(--pin-ground-hover);
+  --pin-family-selected: var(--pin-ground-selected);
+}
+
+.gpio-pin-map .pin-cell.gpio,
+.cad-pin-label.gpio,
+.gpio-pin-map .pin-map-legend .gpio {
+  --pin-family-bg: var(--pin-gpio-bg);
+  --pin-family-border: var(--pin-gpio-border);
+  --pin-family-ink: var(--pin-gpio-ink);
+  --pin-family-muted: var(--pin-gpio-muted);
+  --pin-family-accent: var(--pin-gpio-accent);
+  --pin-family-hover: var(--pin-gpio-hover);
+  --pin-family-selected: var(--pin-gpio-selected);
+}
+
+.gpio-pin-map .pin-cell.uart,
+.cad-pin-label.uart,
+.gpio-pin-map .pin-map-legend .uart {
+  --pin-family-bg: var(--pin-uart-bg);
+  --pin-family-border: var(--pin-uart-border);
+  --pin-family-ink: var(--pin-uart-ink);
+  --pin-family-muted: var(--pin-uart-muted);
+  --pin-family-accent: var(--pin-uart-accent);
+  --pin-family-hover: var(--pin-uart-hover);
+  --pin-family-selected: var(--pin-uart-selected);
+}
+
+.gpio-pin-map .pin-cell.i2c,
+.cad-pin-label.i2c,
+.gpio-pin-map .pin-map-legend .i2c {
+  --pin-family-bg: var(--pin-i2c-bg);
+  --pin-family-border: var(--pin-i2c-border);
+  --pin-family-ink: var(--pin-i2c-ink);
+  --pin-family-muted: var(--pin-i2c-muted);
+  --pin-family-accent: var(--pin-i2c-accent);
+  --pin-family-hover: var(--pin-i2c-hover);
+  --pin-family-selected: var(--pin-i2c-selected);
+}
+
+.gpio-pin-map .pin-cell.analog,
+.cad-pin-label.analog,
+.gpio-pin-map .pin-map-legend .analog {
+  --pin-family-bg: var(--pin-analog-bg);
+  --pin-family-border: var(--pin-analog-border);
+  --pin-family-ink: var(--pin-analog-ink);
+  --pin-family-muted: var(--pin-analog-muted);
+  --pin-family-accent: var(--pin-analog-accent);
+  --pin-family-hover: var(--pin-analog-hover);
+  --pin-family-selected: var(--pin-analog-selected);
+}
+
+.gpio-pin-map .pin-cell.power,
+.cad-pin-label.power,
+.gpio-pin-map .pin-map-legend .power {
+  --pin-family-bg: var(--pin-power-bg);
+  --pin-family-border: var(--pin-power-border);
+  --pin-family-ink: var(--pin-power-ink);
+  --pin-family-muted: var(--pin-power-muted);
+  --pin-family-accent: var(--pin-power-accent);
+  --pin-family-hover: var(--pin-power-hover);
+  --pin-family-selected: var(--pin-power-selected);
+}
+
+/* Ground uses the neutral defaults above. No app action or status colour is
+   used for these surfaces, including hover and selection. */
+.gpio-pin-map .pin-cell,
+.gpio-pin-map .pin-cell:not(.inspected-pin),
+.cad-pin-label,
+.cad-pin-label:is(.gpio, .uart, .i2c, .analog, .power, .ground),
+.gpio-pin-map .pin-map-legend > span,
+.gpio-pin-map .pin-map-legend > span:is(.gpio, .uart, .i2c, .analog, .power, .ground) {
+  background: var(--pin-family-bg);
+  border-color: var(--pin-family-border);
+  color: var(--pin-family-ink);
+  box-shadow: none;
+}
+
+.gpio-pin-map .pin-cell {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  justify-items: start;
+  gap: 4px 6px;
+  padding: 8px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gpio-pin-map .pin-cell .pin-number,
+.gpio-pin-map .pin-cell.inspected-pin .pin-number,
+.gpio-pin-map .pin-cell.route-pin .pin-number {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--pin-family-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 13px;
+}
+
+.gpio-pin-map .pin-cell strong,
+.gpio-pin-map .pin-cell.inspected-pin strong,
+.gpio-pin-map .pin-cell.route-pin strong {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--pin-family-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+.gpio-pin-map .pin-cell .pin-socket,
+.gpio-pin-map .pin-cell.inspected-pin .pin-socket,
+.gpio-pin-map .pin-cell.route-pin .pin-socket {
+  grid-column: 1;
+  grid-row: 1;
+  width: 9px;
+  height: 9px;
+  background: var(--pin-family-accent);
+  border-color: var(--pin-family-accent);
+  border-radius: 2px;
+}
+
+.cad-pin-label {
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cad-pin-label strong,
+.cad-pin-label.selected strong {
+  color: var(--pin-family-ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 13px;
+}
+
+.cad-pin-label small,
+.cad-pin-label:is(.gpio, .uart, .i2c, .analog, .power, .ground) small,
+.cad-pin-label.selected small,
+.cad-pin-label.magnetic-pin-label small {
+  color: var(--pin-family-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 13px;
+}
+
+.gpio-pin-map .pin-map-legend > span {
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 16px;
+}
+
+.gpio-pin-map .pin-map-legend > span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 2px;
+  background: var(--pin-family-accent);
+}
+
+.gpio-pin-map .pin-cell:hover,
+.gpio-pin-map .pin-cell:focus-visible,
+.cad-pin-label:hover,
+.cad-pin-label:focus-visible,
+.gpio-pin-map .pin-map-legend > span:is(.gpio, .uart, .i2c, .analog, .power, .ground):hover {
+  background: var(--pin-family-hover);
+  border-color: var(--pin-family-accent);
+  color: var(--pin-family-ink);
+}
+
+.gpio-pin-map .pin-cell:is(.inspected-pin, .route-pin, [aria-pressed="true"]),
+.cad-pin-label:is(.selected, [aria-pressed="true"]),
+.gpio-pin-map .pin-map-legend > span:is(.gpio, .uart, .i2c, .analog, .power, .ground):is(.selected, [aria-pressed="true"]) {
+  background: var(--pin-family-selected);
+  border-color: var(--pin-family-accent);
+  color: var(--pin-family-ink);
+  outline: 2px solid var(--pin-family-accent);
+  outline-offset: 1px;
+}
+
+.gpio-pin-map .pin-cell:focus-visible,
+.cad-pin-label:focus-visible {
+  outline: 2px solid var(--pin-family-accent);
+  outline-offset: 2px;
+}
+
+/* Preserve the existing locate feedback and its reduced-motion fallback while
+   keeping its outline in the selected pin's own category colour. */
+.cad-viewer.locate-emphasis .cad-pin-label.selected {
+  outline-color: var(--pin-family-accent);
+}
+
+
+/* Light wordmark: original SVG paths with the light-letter override omitted.
+   Original cyan fills stay unchanged; the dark theme keeps its original image. */
+:root:not([data-theme="dark"]) .brand-logo { content: url("data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%20standalone%3D%22no%22%3F%3E%0A%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%0A%20%20%20%20%20width%3D%222051%22%20height%3D%22345%22%20viewBox%3D%220%200%202051%20345%22%20role%3D%22img%22%20aria-labelledby%3D%22title%20desc%22%3E%0A%20%20%3Ctitle%20id%3D%22title%22%3Ehalohub%20logo%3C%2Ftitle%3E%0A%20%20%3Cdesc%20id%3D%22desc%22%3EVectorized%20halohub%20brand%20logo%20with%20transparent%20background.%3C%2Fdesc%3E%0A%20%20%0A%20%20%3Cg%20shape-rendering%3D%22geometricPrecision%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M338%2C217L336%2C220L336%2C309L339%2C317L345%2C322L350%2C324L399%2C324L404%2C322L411%2C316L414%2C308L414%2C235L411%2C232L397%2C229L396%2C228L392%2C228L387%2C226L383%2C226L382%2C225L379%2C225L374%2C223L370%2C223L365%2C221L361%2C221L360%2C220L356%2C220L355%2C219ZM163%2C216L147%2C218L146%2C219L136%2C220L135%2C221L130%2C221L125%2C223L121%2C223L120%2C224L101%2C228L89%2C232L88%2C234L88%2C309L90%2C315L93%2C319L97%2C322L102%2C324L151%2C324L159%2C320L163%2C315L165%2C309L165%2C218ZM1622%2C144L1622%2C264L1623%2C265L1624%2C275L1628%2C284L1638%2C295L1647%2C300L1653%2C301L1654%2C302L1658%2C302L1659%2C303L1772%2C303L1773%2C302L1778%2C302L1791%2C297L1801%2C288L1806%2C279L1808%2C273L1808%2C269L1809%2C268L1809%2C143L1808%2C142L1773%2C142L1772%2C143L1772%2C253L1771%2C254L1771%2C259L1769%2C263L1765%2C267L1760%2C269L1672%2C269L1665%2C266L1661%2C261L1660%2C258L1660%2C143L1659%2C142L1624%2C142ZM1847%2C72L1846%2C73L1846%2C302L1847%2C303L1991%2C303L1992%2C302L1997%2C302L2006%2C299L2014%2C294L2020%2C288L2026%2C279L2028%2C273L2028%2C270L2029%2C269L2029%2C260L2030%2C259L2030%2C253L2029%2C252L2029%2C243L2030%2C242L2030%2C184L2029%2C183L2029%2C175L2028%2C174L2028%2C171L2022%2C158L2012%2C149L2009%2C148L2007%2C146L1995%2C142L1887%2C142L1884%2C139L1884%2C74L1882%2C72ZM1885%2C182L1891%2C176L1897%2C175L1898%2C174L1975%2C174L1984%2C177L1989%2C182L1991%2C186L1991%2C198L1992%2C199L1992%2C218L1991%2C219L1991%2C229L1992%2C230L1992%2C237L1991%2C238L1991%2C257L1988%2C263L1985%2C266L1978%2C269L1886%2C269L1884%2C267L1884%2C185ZM1400%2C72L1399%2C73L1399%2C302L1400%2C303L1435%2C303L1436%2C302L1436%2C285L1437%2C284L1437%2C278L1436%2C277L1436%2C262L1437%2C261L1437%2C255L1436%2C254L1436%2C201L1437%2C200L1436%2C198L1436%2C189L1439%2C181L1442%2C178L1450%2C174L1532%2C174L1538%2C176L1543%2C180L1545%2C183L1546%2C189L1547%2C190L1547%2C302L1548%2C303L1584%2C303L1585%2C302L1585%2C177L1584%2C176L1584%2C172L1582%2C166L1577%2C157L1567%2C148L1559%2C144L1552%2C143L1551%2C142L1439%2C142L1437%2C140L1437%2C77L1436%2C76L1436%2C73L1435%2C72ZM348%2C21L340%2C27L338%2C30L337%2C38L336%2C39L336%2C148L340%2C151L348%2C152L349%2C153L364%2C156L368%2C158L375%2C159L396%2C166L412%2C173L414%2C171L414%2C36L413%2C35L413%2C32L407%2C24L399%2C20L351%2C20ZM12%2C242L14%2C244L17%2C244L22%2C241L24%2C241L37%2C235L45%2C233L48%2C231L62%2C227L65%2C225L74%2C222L77%2C222L84%2C219L95%2C217L106%2C213L110%2C213L111%2C212L119%2C211L124%2C209L128%2C209L133%2C207L139%2C207L145%2C205L150%2C205L151%2C204L156%2C204L157%2C203L163%2C203L164%2C202L171%2C202L172%2C201L179%2C201L180%2C200L188%2C200L189%2C199L197%2C199L198%2C198L207%2C198L208%2C197L221%2C197L222%2C196L273%2C196L274%2C197L288%2C197L289%2C198L299%2C198L300%2C199L317%2C200L318%2C201L324%2C201L325%2C202L332%2C202L333%2C203L339%2C203L340%2C204L345%2C204L346%2C205L359%2C206L360%2C207L374%2C209L379%2C211L383%2C211L387%2C213L391%2C213L396%2C215L400%2C215L404%2C217L408%2C217L409%2C218L424%2C221L466%2C235L469%2C237L479%2C240L486%2C244L489%2C244L491%2C241L474%2C223L459%2C211L447%2C203L435%2C197L433%2C195L397%2C179L379%2C173L376%2C173L372%2C171L362%2C169L358%2C167L354%2C167L353%2C166L350%2C166L341%2C163L337%2C163L336%2C162L323%2C160L322%2C159L318%2C159L317%2C158L303%2C157L302%2C156L293%2C156L292%2C155L284%2C155L283%2C154L274%2C154L273%2C153L254%2C153L253%2C152L216%2C154L215%2C155L198%2C156L197%2C157L192%2C157L191%2C158L184%2C158L183%2C159L178%2C159L172%2C161L167%2C161L165%2C159L165%2C35L163%2C29L157%2C23L151%2C20L102%2C20L97%2C22L91%2C28L88%2C36L88%2C185L86%2C187L82%2C188L70%2C194L48%2C208L29%2C223L15%2C237Z%22%20fill%3D%22%2301A3B2%22%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M1169%2C158L1164%2C167L1162%2C173L1162%2C178L1161%2C179L1161%2C267L1162%2C268L1162%2C272L1164%2C278L1168%2C286L1178%2C296L1186%2C300L1192%2C301L1193%2C302L1197%2C302L1198%2C303L1322%2C303L1323%2C302L1329%2C302L1338%2C298L1340%2C298L1346%2C294L1352%2C288L1358%2C278L1359%2C272L1360%2C271L1360%2C267L1361%2C266L1361%2C179L1360%2C178L1360%2C173L1356%2C163L1352%2C157L1345%2C150L1336%2C145L1330%2C143L1326%2C143L1325%2C142L1196%2C142L1195%2C143L1192%2C143L1186%2C145L1178%2C149ZM1202%2C180L1205%2C177L1212%2C174L1309%2C174L1315%2C176L1321%2C182L1323%2C188L1323%2C256L1320%2C263L1315%2C268L1312%2C269L1210%2C269L1204%2C266L1201%2C263L1198%2C256L1198%2C189L1199%2C188L1199%2C185ZM864%2C143L864%2C173L865%2C174L997%2C174L1003%2C176L1008%2C181L1010%2C186L1010%2C201L1008%2C203L901%2C203L900%2C204L886%2C204L885%2C205L878%2C206L870%2C210L865%2C214L858%2C222L854%2C232L854%2C237L853%2C238L853%2C266L854%2C267L854%2C273L859%2C285L867%2C294L875%2C299L881%2C301L884%2C301L885%2C302L889%2C302L890%2C303L1046%2C303L1048%2C301L1048%2C183L1047%2C182L1046%2C172L1042%2C162L1031%2C150L1022%2C145L1016%2C143L1013%2C143L1012%2C142L865%2C142ZM890%2C246L891%2C243L896%2C238L900%2C236L1008%2C236L1010%2C238L1010%2C267L1008%2C269L899%2C269L896%2C268L891%2C263L890%2C260ZM1088%2C72L1086%2C74L1086%2C302L1087%2C303L1123%2C303L1125%2C301L1125%2C74L1123%2C72ZM629%2C72L628%2C73L628%2C302L629%2C303L665%2C303L667%2C301L667%2C186L669%2C182L675%2C176L681%2C175L682%2C174L765%2C174L773%2C177L777%2C181L780%2C187L780%2C203L781%2C204L781%2C222L780%2C223L780%2C237L781%2C238L780%2C301L782%2C303L817%2C303L819%2C301L819%2C185L818%2C184L817%2C173L811%2C160L804%2C152L797%2C147L783%2C142L671%2C142L667%2C139L667%2C74L665%2C72Z%22%20fill%3D%22%232A2929%22%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A"); }
+
+/* A locate action has stronger feedback than ordinary pin selection. */
+.cad-viewer.locate-emphasis .cad-pin-label.selected {
+  background: var(--pin-family-ink);
+  border-color: var(--pin-family-ink);
+  color: var(--pin-family-bg);
+  outline: 2px solid var(--pin-family-ink);
+  outline-offset: 2px;
+  z-index: 6;
+  animation: none;
+}
+.cad-viewer.locate-emphasis .cad-pin-label.selected strong,
+.cad-viewer.locate-emphasis .cad-pin-label.selected small {
+  color: var(--pin-family-bg);
+  font-weight: 650;
+}
+.cad-leaders .pin.gpio { --pin-target-ink: var(--pin-gpio-ink); }
+.cad-leaders .pin.uart { --pin-target-ink: var(--pin-uart-ink); }
+.cad-leaders .pin.i2c, .cad-leaders .pin.analog { --pin-target-ink: var(--pin-i2c-ink); }
+.cad-leaders .pin.power { --pin-target-ink: var(--pin-power-ink); }
+.cad-leaders .pin.ground { --pin-target-ink: var(--pin-ground-ink); }
+.cad-leaders path.pin-target-leader {
+  stroke: var(--pin-target-ink, var(--blue));
+  stroke-width: 2;
+  animation: none;
+}
+.cad-leaders circle.pin-target-ring {
+  fill: none;
+  stroke: var(--pin-target-ink, var(--blue));
+  stroke-width: 2;
+  animation: none;
+}
+.cad-leaders circle.pin-target-dot {
+  fill: var(--pin-target-ink, var(--blue));
+  stroke: var(--stage);
+  stroke-width: 2;
+  animation: none;
+}
+/* The label survives model redraws, so its breathing stays perceptible even
+   when the projected SVG points are refreshed. The target dot stays steady. */
+@media (prefers-reduced-motion: no-preference) {
+  .cad-viewer.locate-emphasis .cad-pin-label.selected {
+    animation: pin-label-breathe 1.6s ease-in-out infinite;
+  }
+  .cad-viewer.locate-emphasis .cad-leaders circle.pin-target-ring {
+    animation: pin-ring-breathe 1.6s ease-in-out infinite;
+  }
+  .cad-viewer.locate-emphasis .cad-leaders path.pin-target-leader {
+    animation: pin-leader-breathe 1.6s ease-in-out infinite;
+  }
+  @keyframes pin-label-breathe { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+  @keyframes pin-ring-breathe { 0%,100% { opacity: 1; } 50% { opacity: .15; } }
+  @keyframes pin-leader-breathe { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cad-viewer.locate-emphasis .cad-pin-label.selected,
+  .cad-viewer.locate-emphasis .cad-leaders circle.pin-target-ring,
+  .cad-viewer.locate-emphasis .cad-leaders path.pin-target-leader {
+    animation: none;
+    opacity: 1;
+  }
+}
+.cad-viewer.locate-emphasis .cad-leaders circle.pin-target-dot { animation: none; }
+
+/* Keyboard navigation remains visible when requested, without pointer-focus flash. */
+.skip-link { opacity: 0; pointer-events: none; }
+.skip-link:focus-visible { opacity: 1; pointer-events: auto; transform: none; }
+.cad-viewer[data-focus-target="U27"] .cad-gesture { display: none; }
+
+/* Responsive U27 locate labels share their measured geometry with the viewer. */
+.cad-viewer {
+  container-type: inline-size;
+  --cad-focus-pin-gap: 7px;
+  --cad-focus-pin-fanout: 44px;
+}
+.cad-viewer[data-focus-target="U27"] .cad-pin-label:not(.magnetic-pin-label) {
+  width: clamp(48px, 8.24cqw, 110px);
+  height: clamp(48px, 6cqw, 64px);
+  padding: 4px 3px;
+  row-gap: 3px;
+  border-radius: 8px;
+}
+.cad-viewer[data-focus-target="U27"] .cad-pin-label:not(.magnetic-pin-label) strong {
+  font-size: clamp(13px, 1.5cqw, 16px);
+  line-height: 1.25;
+}
+.cad-viewer[data-focus-target="U27"] .cad-pin-label:not(.magnetic-pin-label) small {
+  display: block;
+  font-size: clamp(12px, 1.35cqw, 14px);
+  line-height: 1.25;
+}
+@container (min-width: 1400px) {
+  .cad-pin-label:not(.magnetic-pin-label) {
+    --cad-focus-pin-gap: 10px;
+    --cad-focus-pin-fanout: 60px;
+  }
+}
+.cad-viewer[data-focus-target="U27"][data-pin-layout="compact"] .cad-pin-label:not(.magnetic-pin-label) {
+  width: 30px;
+  height: 34px;
+  padding: 2px;
+  border-radius: 6px;
+  row-gap: 0;
+  --cad-focus-pin-gap: 2px;
+  --cad-focus-pin-fanout: 26px;
+}
+.cad-viewer[data-focus-target="U27"][data-pin-layout="compact"] .cad-pin-label:not(.magnetic-pin-label) strong {
+  font-size: 11px;
+  line-height: 14px;
+}
+.cad-viewer[data-focus-target="U27"][data-pin-layout="compact"] .cad-pin-label:not(.magnetic-pin-label) small { display: none; }
+
+.cad-viewer[data-focus-target="U27"][data-pin-layout="compact"] .cad-pin-label.selected {
+  outline-width: 1px;
+  outline-offset: 0;
+}
+
+/* Ordinary selected-pin feedback is independent of the GPIO closeup camera. */
+.cad-viewer.locate-emphasis .cad-leaders path.pin.selected:not(.pin-target-leader) {
+  stroke: var(--pin-target-ink, var(--blue));
+  stroke-width: 2;
+}
+.cad-viewer.locate-emphasis .cad-leaders circle.pin.selected:not(.pin-target-dot) {
+  r: 4px;
+  fill: var(--pin-target-ink, var(--blue));
+  stroke: var(--stage);
+  stroke-width: 1.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cad-viewer.locate-emphasis .cad-leaders path.pin.selected:not(.pin-target-leader) {
+    animation: pin-leader-breathe 1.6s ease-in-out infinite;
+  }
+  .cad-viewer.locate-emphasis .cad-leaders circle.pin.selected:not(.pin-target-dot) {
+    animation: pin-label-breathe 1.6s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cad-viewer.locate-emphasis .cad-leaders path.pin.selected:not(.pin-target-leader),
+  .cad-viewer.locate-emphasis .cad-leaders circle.pin.selected:not(.pin-target-dot) {
+    animation: none;
+    opacity: 1;
+  }
+}
+/* Keep desktop locate labels readable as the configuration pane gets wider. */
+@container (min-width: 760px) {
+  .cad-viewer[data-focus-target="U27"] .cad-pin-label:not(.magnetic-pin-label) {
+    width: clamp(68px, 8.24cqw, 110px);
+  }
+}
+/* Match the viewer's compact geometry to its actual width, not the window. */
+@container (max-width: 639px) {
+  .cad-pin-label:not(.magnetic-pin-label) { width: 24px; height: 27px; padding: 2px 1px; row-gap: 0; }
+  .cad-pin-label:not(.magnetic-pin-label) strong { font-size: 11px; line-height: 14px; }
+  .cad-pin-label:not(.magnetic-pin-label) small { display: none; }
+  .cad-viewer[data-focus-target] .cad-pin-label.selected,
+  .cad-viewer[data-focus-target] .cad-pin-label:focus-visible { outline-width: 1px; outline-offset: 0; }
+}
+@container (max-width: 599px) {
+  .cad-pin-label.magnetic-pin-label { width: 44px; height: 44px; }
+}
+
+/* Firmware: summary + 24px gutter + update pane = the full working width.
+ * The left column takes 36% of the available column space, the right takes 64%.
+ * Below 1100px the two sections stack; every value remains available. */
+main[data-page="firmware"] .page-heading { margin-bottom: 8px; }
+.firmware-page-description { margin: 0 0 28px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.firmware-update-panel { display: grid; grid-template-columns: minmax(280px, .36fr) minmax(0, .64fr); gap: 24px; align-items: start; }
+.firmware-update-summary { display: grid; gap: 24px; min-width: 0; }
+.firmware-device-panel, .firmware-update-details, .firmware-app-panel { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: none; }
+.firmware-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.firmware-section-heading h2 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.firmware-section-heading h2 svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.firmware-section-heading .tag { flex: none; white-space: nowrap; font-size: 12px; }
+.firmware-section-heading .tag:not(.off), .topbar-tool.active { color: color-mix(in srgb, var(--blue) 85%, var(--text)); }
+.firmware-device-name { margin: 24px 0 20px; font-size: 23px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.firmware-device { margin: 0; }
+.firmware-device > div { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); }
+.firmware-device dt, .firmware-app-info dt { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.firmware-device dd, .firmware-app-info dd { margin: 0; min-width: 0; color: var(--text); font-size: 14px; line-height: 1.6; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.firmware-device .firmware-device-serial { display: block; padding-top: 0; padding-bottom: 20px; border: 0; }
+.firmware-device-serial dd { margin-top: 6px; text-align: left; font-size: 12px; line-height: 1.7; }
+.firmware-app-panel h2 { margin: 0 0 12px; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.firmware-app-info { margin: 0; }
+.firmware-app-info > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; }
+.firmware-app-info dd { font-size: 13px; }
+.firmware-file-format { color: var(--muted); font: 13px var(--mono); }
+.firmware-file-field { display: grid; gap: 10px; min-width: 0; margin-top: 24px; }
+.firmware-field-label { color: var(--text); font-size: 13px; font-weight: 500; }
+.firmware-library-picker { display: grid; grid-template-columns: minmax(0, 1fr) 42px; align-items: center; gap: 8px; min-width: 0; }
+.firmware-library-picker .custom-select-trigger { min-height: 42px; height: 42px; border-color: var(--control-line); }
+.firmware-library-picker .custom-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.firmware-library-picker .custom-select-menu { min-width: 100%; max-width: 100%; }
+.firmware-library-picker .custom-select-option { gap: 8px; }
+.firmware-library-option-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.firmware-library-option-version { flex: none; white-space: nowrap; color: var(--blue); font: 600 12px var(--mono); }
+.firmware-library-refresh { display: grid; place-items: center; min-height: 42px; width: 42px; height: 42px; padding: 0; }
+.firmware-library-refresh svg { width: 16px; height: 16px; }
+.firmware-file-picker { position: relative; min-width: 0; }
+.firmware-file-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.firmware-file-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.firmware-file-picker label { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 13px; border: 1px solid var(--control-line); border-radius: 8px; cursor: pointer; white-space: nowrap; font-size: 13px; background: var(--panel); }
+.firmware-file-picker label:hover { background: var(--panel2); }
+.firmware-file-picker label svg, .firmware-folder-open svg { width: 16px; height: 16px; flex: none; }
+.firmware-file-picker input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 3px; }
+.firmware-file-picker input:disabled + label { color: var(--muted); background: var(--panel2); cursor: not-allowed; }
+.firmware-folder-open { min-height: 40px; padding: 9px 13px; white-space: nowrap; }
+.firmware-folder-open[aria-busy="true"] { opacity: 1; cursor: progress; }
+.firmware-file-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 10px 0 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.firmware-file-versions > div { min-width: 0; }
+.firmware-file-versions dt { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.firmware-file-versions dd { margin: 6px 0 0; min-width: 0; color: var(--text); font-size: 15px; font-weight: 500; line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.firmware-status-block { margin: 22px 0; }
+.firmware-status-block h3 { margin: 0 0 13px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.firmware-status-line { display: flex; align-items: flex-start; gap: 9px; }
+.firmware-status-line i { width: 7px; height: 7px; margin-top: 8px; flex: none; border-radius: 50%; background: var(--muted); }
+.firmware-status-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.firmware-status-line strong { font: inherit; }
+.firmware-status-block[data-tone="active"] .firmware-status-line i, .firmware-status-block[data-tone="ready"] .firmware-status-line i { background: var(--blue); }
+.firmware-status-block[data-tone="error"] .firmware-status-line i { background: var(--red); }
+.firmware-status-description { margin: 8px 0 0 16px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.firmware-status-description p { margin: 0; font: inherit; }
+.firmware-status-title, .firmware-status-description, .firmware-copy-reserve { display: grid; }
+.firmware-status-title > *, .firmware-status-description > *, .firmware-copy-reserve > * { grid-area: 1 / 1; }
+.firmware-copy-reserve, .firmware-progress-reserve { visibility: hidden; pointer-events: none; }
+.firmware-progress-slot { display: grid; margin-top: 20px; }
+.firmware-progress-slot > * { grid-area: 1 / 1; }
+.firmware-progress, .firmware-progress-reserve { display: grid; grid-template-rows: minmax(0, 1fr) 6px; gap: 10px; }
+.firmware-progress-track { height: 6px; }
+.firmware-progress-caption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.firmware-progress-caption > :first-child { min-width: 0; flex: 1; }
+.firmware-progress-caption > :last-child { flex: none; }
+#firmware-progress-value { color: var(--text); }
+.firmware-progress progress { display: block; appearance: none; width: 100%; height: 6px; border: 0; border-radius: 6px; overflow: hidden; background: var(--selected); accent-color: var(--blue); }
+.firmware-progress progress::-webkit-progress-bar { background: var(--selected); border-radius: 6px; }
+.firmware-progress progress::-webkit-progress-value { background: var(--blue); border-radius: 6px; }
+.firmware-progress progress::-moz-progress-bar { background: var(--blue); border-radius: 6px; }
+.firmware-error { margin: 4px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--danger-soft); color: var(--red); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.firmware-error[hidden] { display: none; }
+.firmware-update-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.firmware-update-footer p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.firmware-update-action { min-width: 136px; flex: none; }
+.firmware-update-action svg { width: 17px; height: 17px; }
+.firmware-update-action:disabled { opacity: 1; color: var(--muted); background: var(--panel2); border-color: var(--line); cursor: not-allowed; }
+@media (min-width: 1101px) {
+  /* Both columns share one grid row; keep the app card and update action at its bottom. */
+  .firmware-update-panel { align-items: stretch; }
+  .firmware-update-summary { grid-template-rows: minmax(min-content, 1fr) auto; }
+  .firmware-update-details { display: flex; flex-direction: column; }
+  .firmware-update-footer { margin-top: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .firmware-status-block[data-busy="true"] + .firmware-update-footer .firmware-update-action svg,
+  .firmware-library-refresh[aria-busy="true"] svg { animation: spin 1.2s linear infinite; }
+}
+@media (max-width: 1100px) {
+  .firmware-update-panel { grid-template-columns: minmax(0, 1fr); }
+  .firmware-update-summary { grid-template-columns: minmax(0, 1fr) minmax(180px, .55fr); align-items: start; }
+}
+@media (max-width: 600px) {
+  .firmware-page-description { margin-bottom: 22px; }
+  .firmware-update-panel, .firmware-update-summary { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .firmware-update-summary { display: contents; }
+  .firmware-device-panel { order: 0; }
+  .firmware-update-details { order: 1; }
+  .firmware-app-panel { order: 2; }
+  .firmware-device-panel, .firmware-update-details, .firmware-app-panel { padding: 18px; }
+  .firmware-device-name { font-size: 21px; margin: 18px 0 16px; }
+  .firmware-section-heading { flex-wrap: wrap; gap: 8px; }
+  .firmware-section-heading h2 { font-size: 15px; }
+  .firmware-library-picker { grid-template-columns: minmax(0, 1fr) 44px; }
+  .firmware-library-picker .custom-select-trigger, .firmware-library-refresh { height: 44px; min-height: 44px; }
+  .firmware-library-refresh { width: 44px; }
+  .firmware-file-picker label, .firmware-folder-open { min-height: 44px; padding: 10px 12px; }
+  .firmware-file-versions { gap: 10px; }
+  .firmware-file-versions dd { font-size: 14px; }
+  .firmware-update-footer { flex-direction: column; align-items: stretch; gap: 12px; }
+  .firmware-update-action { width: 100%; min-height: 44px; }
+}

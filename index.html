@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="HALOHUB Studio 本地设备控制应用，包含设备座舱、I2C、GPIO、USB 和电源控制。" data-i18n-content="shell.halohubStudioLocalDeviceControlWithADeviceOverview">
+  <script src="appearance-init.js"></script>
+  <title data-i18n="shell.halohubStudioDeviceOverview">HALOHUB Studio · 设备座舱</title>
+  <link rel="icon" type="image/svg+xml" href="assets/halohub-mark.svg">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="i18n.css">
+  <link rel="stylesheet" href="apple.css">
+  <link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="shell.skipToContent">跳转到内容</a>
+  <button class="nav-scrim" id="nav-scrim" type="button" tabindex="-1" aria-label="关闭" data-i18n-aria-label="common.close" hidden></button>
+  <aside class="sidebar" id="app-sidebar">
+    <a class="brand" href="#overview" aria-label="HALOHUB Studio 首页" data-i18n-aria-label="shell.halohubStudioHome"><img class="brand-logo" src="assets/halohub-logo.svg" alt=""><img class="brand-mark" src="assets/halohub-mark.svg" alt=""></a>
+    <section class="device-picker" aria-label="HUB 设备列表" data-i18n-aria-label="shell.hubDeviceList"><div class="device-picker-head"><span data-i18n="shell.devices">设备</span><span id="device-count" role="status" aria-live="polite"></span><button id="rename-device" aria-label="重命名当前设备" title="重命名当前设备" data-i18n-aria-label="shell.renameCurrentDevice" data-i18n-title="shell.renameCurrentDevice"></button><button id="refresh-devices" aria-label="刷新设备列表" title="刷新设备列表" data-i18n-aria-label="shell.refreshDeviceList" data-i18n-title="shell.refreshDeviceList">↻</button></div><div id="device-list" class="device-list"></div></section><div class="nav-label" data-i18n="shell.controls">控制</div><nav id="navigation" aria-label="主导航" data-i18n-aria-label="shell.mainNavigation"></nav>
+    <div class="sidebar-bottom"><span id="sidebar-device-summary"></span><span class="sidebar-registry-summary" hidden><i class="status-dot"></i></span><button class="sidebar-settings" id="open-settings" type="button" aria-label="打开设置" title="设置" aria-haspopup="dialog" aria-controls="settings-dialog" data-i18n-aria-label="settings.open" data-i18n-title="settings.title"></button></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar"><div class="topbar-context"><button class="mobile-menu" id="mobile-menu" type="button" aria-label="主导航" data-i18n-aria-label="shell.mainNavigation" aria-controls="app-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="top-actions"><span class="device-presence-notice" id="device-presence-notice" role="status" aria-live="polite" hidden></span><a class="topbar-tool" id="firmware-nav" href="#firmware" aria-label="进入固件升级" data-i18n-aria-label="shell.goToFirmwareUpdate"><span data-firmware-icon></span><span data-i18n="navigation.firmware">固件升级</span></a><span class="service-badge" id="service-status" role="status" aria-live="polite"><i></i><span data-i18n="common.connectingToLocalService">正在连接本地服务</span></span><button class="service-reconnect" id="reconnect-service" type="button" title="重新连接本地服务" data-i18n-title="service.reconnectTitle" aria-busy="false" hidden><span data-reconnect-icon aria-hidden="true"></span><span data-reconnect-label data-i18n="service.reconnect">重连服务</span></button></div><span id="breadcrumb" hidden></span></header>
+    <main id="main" tabindex="-1"></main>
+    <div hidden><span id="footer-state"></span><span id="clock"></span></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-head"><h2 id="settings-title" data-i18n="settings.title">设置</h2><button class="icon-btn" type="button" data-close aria-label="关闭" data-i18n-aria-label="common.close">×</button></div>
+    <form id="settings-form">
+      <fieldset class="theme-settings"><legend data-i18n="settings.appearance">外观</legend><div class="theme-choices">
+        <label class="theme-choice"><input type="radio" name="theme" value="light" checked><span class="theme-preview" aria-hidden="true"></span><span data-i18n="settings.light">浅色</span></label>
+        <label class="theme-choice"><input type="radio" name="theme" value="dark"><span class="theme-preview dark" aria-hidden="true"></span><span data-i18n="settings.dark">深色</span></label>
+      </div></fieldset>
+      <div class="settings-field">
+        <div class="settings-field-head"><label for="language-select" data-i18n="language.label">语言</label></div>
+        <div class="language-picker"><select id="language-select" aria-label="语言" data-i18n-aria-label="language.label"></select></div>
+      </div>
+      <p class="settings-error" id="settings-error" role="alert" hidden></p>
+      <div class="dialog-actions settings-actions"><button class="btn" type="button" id="cancel-settings" data-close data-i18n="shell.cancel">取消</button><button class="btn primary" type="submit" id="apply-settings" data-i18n="settings.apply" disabled>应用</button></div>
+    </form>
+  </dialog>
+  <dialog id="output-result-dialog" aria-labelledby="output-result-title" aria-describedby="output-result-description"><div class="dialog-head"><h2 id="output-result-title"></h2><button class="icon-btn" type="button" data-close aria-label="关闭" data-i18n-aria-label="common.close">×</button></div><p class="muted" id="output-result-description"></p><p id="output-result-summary" role="status" tabindex="-1"></p><dl class="output-result-list" id="output-result-list"></dl><div class="dialog-actions"><button class="btn" type="button" data-close data-i18n="common.close">关闭</button></div></dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="dialog-head"><h2 id="confirm-title" data-i18n="shell.turnOffAllPowerOutputs">关闭全部供电输出？</h2><button class="icon-btn" data-close aria-label="关闭" data-i18n-aria-label="common.close">×</button></div><p class="muted" id="confirm-description"></p><div class="dialog-actions"><button class="btn" data-close data-i18n="shell.cancel">取消</button><button class="btn danger" id="confirm-off" data-i18n="shell.turnOffThisDeviceSOutputs">关闭该设备输出</button></div></dialog>
+  <dialog id="calibrate-dialog" aria-labelledby="calibrate-title" aria-describedby="calibrate-description"><div class="dialog-head"><h2 id="calibrate-title" data-i18n="shell.confirmPortsHaveNoLoad">需要确认端口空载</h2><button class="icon-btn" data-close aria-label="关闭" data-i18n-aria-label="common.close">×</button></div><p class="muted" id="calibrate-description" data-i18n="shell.unplugAllDevicesFromUsb2Usb3And">请拔出 USB 2、USB 3、USB 4 上连接的所有设备。校准期间固件会短暂开启三路端口，采集开启状态下的电流零点，然后恢复原来的供电状态。</p><div class="dialog-actions"><button class="btn" data-close data-i18n="shell.cancel">取消</button><button class="btn primary" id="confirm-calibration" data-i18n="shell.confirmNoLoadAndCalibrate">确认空载并校准</button></div></dialog>
+  <dialog id="rename-device-dialog" aria-labelledby="rename-device-title"><div class="dialog-head"><h2 id="rename-device-title" data-i18n="shell.renameHub">重命名 HUB</h2><button class="icon-btn" data-close aria-label="关闭" data-i18n-aria-label="common.close">×</button></div><p class="muted" id="rename-device-serial"></p><form id="rename-device-form"><label class="field rename-device-field" for="rename-device-input" data-i18n="shell.deviceName">设备名称<input id="rename-device-input" type="text" maxlength="80" autocomplete="off" required></label><p class="rename-device-error" id="rename-device-error" role="alert" hidden></p><div class="dialog-actions"><button class="btn" type="button" id="rename-device-reset" data-i18n="shell.restoreDefault">恢复默认</button><button class="btn" type="button" data-close data-i18n="shell.cancel">取消</button><button class="btn primary" type="submit" id="rename-device-save" data-i18n="shell.save">保存</button></div></form></dialog>
+  <dialog id="i2c-config-dialog" aria-labelledby="i2c-config-title" aria-describedby="i2c-config-description"><div class="dialog-head"><h2 id="i2c-config-title" data-i18n="i2cConfig.confirmTitle">替换当前配置？</h2><button class="icon-btn" data-close aria-label="关闭" data-i18n-aria-label="common.close">×</button></div><p class="muted" id="i2c-config-description"></p><div class="dialog-actions"><button class="btn" data-close data-i18n="shell.cancel">取消</button><button class="btn primary" id="i2c-config-apply" data-i18n="i2cConfig.replace">替换配置</button></div></dialog>
+  <script src="i18n.js"></script>
+  <script src="shared/i2c-config.js"></script>
+  <script src="cad-ports.js"></script>
+  <script src="viewer3d.js"></script>
+  <script src="pin-map.js"></script>
+  <script src="chart.js"></script>
+  <script src="hub-client.js"></script>
+  <script src="node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="app.js"></script>
+</body></html>

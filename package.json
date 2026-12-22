@@ -1,0 +1,26 @@
+{
+  "name": "hub-studio-html",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Local browser-based control application for the HUB MCU",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "mcp": "node server/mcp/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "@xterm/addon-fit": "0.10.0",
+    "@xterm/xterm": "5.5.0",
+    "i18next": "26.4.3",
+    "playwright-core": "1.63.0",
+    "protobufjs": "8.8.0",
+    "serialport": "13.0.0",
+    "usb": "3.1.0",
+    "ws": "8.21.3",
+    "zod": "4.4.3"
+  }
+}
