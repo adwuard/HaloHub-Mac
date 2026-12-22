@@ -151,12 +151,16 @@ cat > "$CONTENTS/Info.plist" <<EOF
 	<key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
 	<key>LSMinimumSystemVersion</key><string>12.0</string>
 	<key>NSHighResolutionCapable</key><true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key><true/>
+	</dict>
 </dict>
 </plist>
 EOF
 plutil -lint "$CONTENTS/Info.plist" >/dev/null
 
-# ---- 5. 启动器：App 主程序（Swift/AppKit）+ 启动脚本（等价于 Windows 的 HALOHUB Studio.exe）----
+# ---- 5. 启动器：App 主程序（Swift/AppKit + WebKit 原生窗口）+ 启动脚本 ----
 cat > "$CONTENTS/Resources/launcher.sh" <<'LAUNCHER'
 #!/bin/zsh
 # HALOHUB Studio 启动脚本：由 App 主程序调用，找到 Node 运行时后 exec 启动本地服务。
@@ -192,13 +196,14 @@ fi
 cd -- "$PAYLOAD" || { show_alert "HALOHUB Studio 无法启动" "程序文件不完整：$PAYLOAD"; exit 42; }
 : > "$LOG_FILE"
 # 标准输出里有带令牌的本地地址，只写入按 600 权限保存的启动日志；不进入系统日志。
-exec "$NODE_BIN" server/index.js "$@" > "$LOG_FILE.stdio" 2> "$LOG_FILE"
+# --no-auto-open：不再拉起系统浏览器，界面由 App 自带的原生窗口（WKWebView）加载。
+exec "$NODE_BIN" server/index.js --no-auto-open "$@" > "$LOG_FILE.stdio" 2> "$LOG_FILE"
 LAUNCHER
 chmod +x "$CONTENTS/Resources/launcher.sh"
 
 command -v swiftc >/dev/null 2>&1 || die "需要 Xcode Command Line Tools（swiftc）来编译 App 主程序"
 say "==> 编译启动器…"
-swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos12.0 -framework AppKit \
+swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos12.0 -framework AppKit -framework WebKit \
   -o "$CONTENTS/MacOS/$APP_NAME" "$PROJECT_DIR/scripts/macos-launcher.swift"
 chmod +x "$CONTENTS/MacOS/$APP_NAME"
 
@@ -244,7 +249,7 @@ fi
 xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null || true
 
 print -r -- "已安装到：$TARGET"
-print -r -- "正在启动 HALOHUB Studio（浏览器会自动打开）…"
+print -r -- "正在启动 HALOHUB Studio（将打开应用窗口）…"
 open "$TARGET"
 INSTALLER
 chmod +x "$STAGE_ROOT/install.command"

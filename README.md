@@ -339,7 +339,7 @@ socket 的迟到事件不会覆盖新连接。只有收到已认证的设备快�
 
 # HaloHub-Mac
 
-HALOHUB Studio 的 macOS（Apple Silicon / arm64，macOS 12+）适配版。在原有 HTML 上位机基础上补齐了 macOS 的 USB 访问、串口枚举、浏览器启动，以及自包含 `.app` 的打包与安装。
+HALOHUB Studio 的 macOS（Apple Silicon / arm64，macOS 12+）适配版。在原有 HTML 上位机基础上补齐了 macOS 的 USB 访问、串口枚举、原生应用窗口，以及自包含 `.app` 的打包与安装。
 
 ## 下载安装
 
@@ -351,7 +351,16 @@ HALOHUB Studio 的 macOS（Apple Silicon / arm64，macOS 12+）适配版。在�
 | `HALOHUB-Studio-<版本>-macos-arm64.dmg` | 双击挂载，把 `HALOHUB Studio.app` 拖入 `Applications` |
 | `HALOHUB-Studio-<版本>-macos-arm64.zip` | 解压后运行 `Install HALOHUB Studio.command`（拷贝到 `/Applications` 并启动） |
 
-App 已内嵌 Node.js 运行时，无需另装依赖。由于是 ad-hoc 签名、未经 Apple 公证，从网络下载后首次打开可能被 Gatekeeper 拦截：对 App 或安装包右键 →「打开」，或到 系统设置 → 隐私与安全性 点「仍要打开」。
+App 已内嵌 Node.js 运行时与界面窗口（WKWebView），无需另装 Node 或浏览器。由于是 ad-hoc 签名、未经 Apple 公证，从网络下载后首次打开可能被 Gatekeeper 拦截：对 App 或安装包右键 →「打开」，或到 系统设置 → 隐私与安全性 点「仍要打开」。
+
+## 应用窗口
+
+- 双击 App 打开一个独立的原生窗口（类似 Electron 的单窗口应用），不经过浏览器，窗口内不显示本地地址、端口与访问令牌。
+- 再次点击 Dock 图标（或 `open` App）只会把已有窗口带到最前：最小化时自动还原，不会新建第二个窗口、第二个服务进程或浏览器标签页。
+- 关闭窗口即退出应用：向本地服务发送 `SIGTERM` 优雅停止后退出，并清理含令牌的临时文件。`⌘Q` 同样优雅退出。窗口大小与位置自动记忆。
+- 菜单栏提供：重新载入（`⌘R`）、页面缩放（`⌘+` / `⌘-` / `⌘0`）、全屏（`⌃⌘F`）、最小化（`⌘M`）、关闭（`⌘W`）以及标准编辑快捷键；外部链接交给系统默认浏览器打开。
+- 导出文件（Blob 下载）保存到 `~/Downloads`，同名文件自动追加序号；文件选择、`window.alert/confirm/prompt` 使用原生对话框；剪贴板读写通过原生桥接，复制/粘贴终端内容不受 WebKit 剪贴板权限限制。
+- 运行日志位于 `~/Library/Logs/HALOHUB Studio/`（`launcher.log`、`launcher-ui.log`；含令牌的 `launcher.log.stdio` 仅退出前临时存在，权限 600）。
 
 ## 从源码运行
 
@@ -377,5 +386,5 @@ node server/index.js # 启动本地服务并打开浏览器
 - `server/open-browser.js`：macOS 上通过 `open` 打开默认浏览器。
 - `HALOHUB Studio.command`：源码目录一键启动脚本（自动定位 Node 22+）。
 - `scripts/build-macos-app.sh`：打包脚本。生成 `Contents/{Info.plist, MacOS, Resources/{app, runtime/node, launcher.sh, AppIcon.icns}}`；图标由 `assets/halohub.ico` 生成；裁剪 Windows 专用文件（`HALOHUB Studio.exe`、usb-win32 绑定、非 darwin 串口预编译文件）；产出 `.app` / 安装脚本 / `.zip` / `.dmg` / `.pkg`。
-- `scripts/macos-launcher.swift`：App 主程序（Swift/AppKit）。启动 `Resources/launcher.sh`（定位 Node 后 `exec` 启动服务并自动打开浏览器）；运行中再次点击 Dock / Finder 图标时，用 AppleScript 在已运行的 Chrome / Edge / Brave / Vivaldi / Safari 中切回当前服务的标签页（找不到才新开标签页）；退出时向服务发送 `SIGTERM` 并清理临时文件。
+- `scripts/macos-launcher.swift`：App 主程序（Swift/AppKit + WebKit）。创建单个原生窗口并用 `WKWebView` 加载本机服务（`launcher.sh` 以 `--no-auto-open` 启动服务，不再拉起系统浏览器）；处理窗口复用（Dock 图标点击 / 文件选择 / 下载 / JS 对话框 / 剪贴板桥接 / 导航白名单）；退出时向服务发送 `SIGTERM` 并清理临时文件。
 - 原生模块：`usb@3.1.0` 通过 optionalDependencies 自动安装 `@node-usb/usb-darwin-arm64`；`serialport@13.0.0` 自带 `darwin-x64+arm64` 通用预编译绑定，打包脚本会重新 ad-hoc 签名以便在本机加载。
